@@ -212,6 +212,24 @@
   opacity: 0.6;
 }
 
+/* Real photos replace the dashed circle; a panel's photos overlap in a row. */
+.speakerPhotos {
+  display: flex;
+  flex: none;
+}
+
+.speakerPhoto {
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentColor;
+  border-radius: 99px;
+  object-fit: cover;
+}
+
+.speakerPhoto + .speakerPhoto {
+  margin-left: -8px;
+}
+
 /* ─── Phones: stacked full-width cards ─────────────────────────────────── */
 .trackNote {
   display: flex;

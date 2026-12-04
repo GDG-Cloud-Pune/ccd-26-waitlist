@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Fragment, useEffect, useState } from "react";
 import { DAY_END, DAY_START, SLOT_MINUTES, durationLabel, minutesOf, type AgendaTrack, type Session } from "@/data/agenda";
 import { TRACKS } from "@/lib/event";
@@ -9,9 +10,23 @@ const NARROW = 760;
 type Focus = "All" | "Main Stage" | "Workshops";
 
 const BASE = minutesOf(DAY_START);
-const ROWS = (minutesOf(DAY_END) - BASE) / SLOT_MINUTES;
+/** Breaks shared by both tracks (lunch) are drawn at half scale, so they take less of the grid than sessions. */
+const SHARED_BREAK_SCALE = 0.5;
 
-const rowOf = (time: string) => (minutesOf(time) - BASE) / SLOT_MINUTES + 1;
+/** Grid rows for a running order: minutes map to rows, with shared breaks compressed. */
+const gridRows = (sessions: Session[]) => {
+  const breaks = sessions
+    .filter((s) => s.track === "all" && s.kind === "Break")
+    .map((s) => [minutesOf(s.start), minutesOf(s.end)] as const);
+  const rowOf = (time: string) => {
+    const t = minutesOf(time);
+    let minutes = t - BASE;
+    for (const [from, to] of breaks) minutes -= (Math.min(t, to) - Math.min(t, from)) * (1 - SHARED_BREAK_SCALE);
+    return minutes / SLOT_MINUTES + 1;
+  };
+  return { rowOf, rows: rowOf(DAY_END) - 1 };
+};
+
 const keyOf = (session: Session) => `${session.track}-${session.start}-${session.title}`;
 
 type TrackLabel = keyof typeof TRACKS;
@@ -19,6 +34,7 @@ type TrackLabel = keyof typeof TRACKS;
 export function Timetable({ sessions }: { sessions: Session[] }) {
   const [focus, setFocus] = useState<Focus>("All");
   const [narrow, setNarrow] = useState(false);
+  const { rowOf, rows } = gridRows(sessions);
 
   useEffect(() => {
     const query = window.matchMedia(`(max-width: ${NARROW - 1}px)`);
@@ -58,7 +74,15 @@ export function Timetable({ sessions }: { sessions: Session[] }) {
     const duration = <span className={styles.duration}>{durationLabel(session.start, session.end)}</span>;
     const speaker = session.speaker && (
       <div className={styles.speaker}>
-        <span className={styles.speakerAvatar} aria-hidden="true" />
+        {session.photos?.length ? (
+          <span className={styles.speakerPhotos} aria-hidden="true">
+            {session.photos.map((src) => (
+              <Image key={src} src={src} alt="" width={28} height={28} unoptimized loading="eager" className={styles.speakerPhoto} />
+            ))}
+          </span>
+        ) : (
+          <span className={styles.speakerAvatar} aria-hidden="true" />
+        )}
         <span>{session.speaker}</span>
       </div>
     );
@@ -173,7 +197,7 @@ export function Timetable({ sessions }: { sessions: Session[] }) {
 
               <div
                 className={styles.grid}
-                style={{ gridTemplateColumns: columns, gridTemplateRows: `repeat(${ROWS}, minmax(30px, auto))` }}
+                style={{ gridTemplateColumns: columns, gridTemplateRows: `repeat(${rows}, minmax(${SLOT_MINUTES * 2}px, auto))` }}
               >
                 {startTimes.map((time) => (
                   <div key={time} className={styles.time} style={{ gridRow: `${rowOf(time)} / span 1` }}>
