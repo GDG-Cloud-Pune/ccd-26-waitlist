@@ -29,7 +29,7 @@ export const EVENT = {
     poster: "/gallery/hall-group.jpg",
   },
   /** Flip to true once the speaker line-up is final: shows the Speakers page, nav link and home section. */
-  speakersAnnounced: false,
+  speakersAnnounced: true,
   /** Flip to true once the running order is final: shows the Agenda page, nav link and links to it. */
   agendaPublished: true,
   /** Flip to true once the team line-up is final: shows the Team page and its nav link. */
@@ -39,8 +39,6 @@ export const EVENT = {
   registrationUrl: "https://konfhub.com/checkout/ccdpune",
   registrationLabel: "Register now",
   registrationClosedLabel: "Registrations closed",
-  /** Talk and workshop proposals are collected on CFPKit. */
-  cfpUrl: "https://cfpkit.com/ccdpune26",
   /** Communities apply to be community partners through this Google Form. */
   communityPartnerUrl: "https://forms.gle/ReE4yrFuo4YuSP6y5",
 } as const;
