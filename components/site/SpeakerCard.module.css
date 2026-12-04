@@ -47,6 +47,7 @@
 }
 
 .frontBody {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -85,6 +86,13 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
+}
+
+/* A long name keeps to one line, so its card's photo is the same size as the rest. */
+.name[data-long] {
+  font-size: min(22px, 7cqi);
+  line-height: calc(22px * 1.1);
+  white-space: nowrap;
 }
 
 .role {

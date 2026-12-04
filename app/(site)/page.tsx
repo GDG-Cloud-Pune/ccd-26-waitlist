@@ -129,10 +129,6 @@ export default function HomePage() {
 
             <div className={styles.heroActions}>
               <RegisterLink placement="hero" className={styles.heroButton} />
-              <a href={EVENT.cfpUrl} target="_blank" rel="noopener noreferrer" className={styles.heroSecondary}>
-                Submit a talk <Icon name="arrow-right" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
             </div>
           </div>
 
@@ -315,25 +311,6 @@ export default function HomePage() {
                 </div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <div data-reveal="0" className={styles.cfsCard}>
-          <div className={styles.sectionHeadStack}>
-            <span className={styles.eyebrowDark}>Call for speakers</span>
-            <h2 className={styles.cfsTitle}>Got something worth sharing?</h2>
-          </div>
-          <div className={styles.cfsSide}>
-            <p className={styles.cfsText}>
-              We&rsquo;re looking for talks and workshops on Google Cloud, AI, data and DevOps, and first-time
-              speakers are welcome too. Submissions are open on CFPKit.
-            </p>
-            <a href={EVENT.cfpUrl} target="_blank" rel="noopener noreferrer" className={styles.cfsButton}>
-              Submit a talk <Icon name="arrow-right" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
           </div>
         </div>
       </section>

@@ -8,6 +8,9 @@ import type { Speaker } from "@/data/speakers";
 import { TRACKS } from "@/lib/event";
 import styles from "./SpeakerCard.module.css";
 
+/** Names longer than this would wrap at the usual size, so they shrink to stay on one line. */
+const LONG_NAME = 22;
+
 type SpeakerCardProps = {
   speaker: Speaker;
   /** Staggers the scroll reveal, in ms. */
@@ -51,15 +54,17 @@ export function SpeakerCard({ speaker, delay = 0, height = 440, showSocials = fa
                 <Icon name="flip" size={14} />
               </span>
             </div>
-            <div className={styles.name}>{speaker.name}</div>
-            <div className={styles.role}>{speaker.role}</div>
+            <div className={styles.name} data-long={speaker.name.length > LONG_NAME ? "" : undefined}>
+              {speaker.name}
+            </div>
+            {speaker.role && <div className={styles.role}>{speaker.role}</div>}
           </div>
         </div>
 
         <div className={styles.back} style={{ background: trackColor }}>
           <span className={styles.backTrack}>{speaker.track}</span>
           <div className={styles.talk}>{speaker.talk}</div>
-          <div className={styles.abstract}>{speaker.abstract}</div>
+          {speaker.abstract && <div className={styles.abstract}>{speaker.abstract}</div>}
           <div className={styles.backFooter}>
             <div className={styles.backMeta}>
               <span className={styles.backName}>{speaker.name}</span>
