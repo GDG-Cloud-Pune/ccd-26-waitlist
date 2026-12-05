@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { registrationLink, SHORT_LINKS, shortLinkDestination } from "./lib/event";
+import { TEAM_LINKS } from "./data/team-links";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -30,6 +31,8 @@ const nextConfig: NextConfig = {
       { source: "/waitlist", destination: registrationLink("waitlist-link"), permanent: false },
       // Short links for each platform land on the home page with that platform's UTM tags.
       ...SHORT_LINKS.map((link) => ({ source: link.path, destination: shortLinkDestination(link), permanent: false })),
+      // Team members' short links go to their LinkedIn profiles.
+      ...TEAM_LINKS.map(({ path, linkedin }) => ({ source: path, destination: linkedin, permanent: false })),
     ];
   },
   async headers() {
