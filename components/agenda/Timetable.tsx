@@ -13,15 +13,29 @@ const BASE = minutesOf(DAY_START);
 /** Breaks shared by both tracks (lunch) are drawn at half scale, so they take less of the grid than sessions. */
 const SHARED_BREAK_SCALE = 0.5;
 
-/** Grid rows for a running order: minutes map to rows, with shared breaks compressed. */
+/** Stretches of the day with nothing on (e.g. registration ends before the opening): drawn with no height. */
+const idleSpans = (sessions: Session[]) => {
+  const spans: (readonly [number, number])[] = [];
+  let covered = BASE;
+  for (const s of [...sessions].sort((x, y) => minutesOf(x.start) - minutesOf(y.start))) {
+    if (minutesOf(s.start) > covered) spans.push([covered, minutesOf(s.start)]);
+    covered = Math.max(covered, minutesOf(s.end));
+  }
+  return spans;
+};
+
+/** Grid rows for a running order: minutes map to rows, with shared breaks compressed and idle time removed. */
 const gridRows = (sessions: Session[]) => {
-  const breaks = sessions
-    .filter((s) => s.track === "all" && s.kind === "Break")
-    .map((s) => [minutesOf(s.start), minutesOf(s.end)] as const);
+  const scaled = [
+    ...sessions
+      .filter((s) => s.track === "all" && s.kind === "Break")
+      .map((s) => [minutesOf(s.start), minutesOf(s.end), 1 - SHARED_BREAK_SCALE] as const),
+    ...idleSpans(sessions).map(([from, to]) => [from, to, 1] as const),
+  ];
   const rowOf = (time: string) => {
     const t = minutesOf(time);
     let minutes = t - BASE;
-    for (const [from, to] of breaks) minutes -= (Math.min(t, to) - Math.min(t, from)) * (1 - SHARED_BREAK_SCALE);
+    for (const [from, to, cut] of scaled) minutes -= (Math.min(t, to) - Math.min(t, from)) * cut;
     return minutes / SLOT_MINUTES + 1;
   };
   return { rowOf, rows: rowOf(DAY_END) - 1 };
@@ -63,7 +77,7 @@ export function Timetable({ sessions }: { sessions: Session[] }) {
 
   const renderCard = (session: Session, stacked: boolean) => {
     const isBreak = session.kind === "Break";
-    const isHighlight = session.kind === "Keynote" || session.kind === "Opening" || session.kind === "Closing";
+    const isHighlight = session.highlight || session.kind === "Keynote" || session.kind === "Opening" || session.kind === "Closing";
     const trackColor = session.track === "work" ? TRACKS.Workshops.color : TRACKS["Main Stage"].color;
     const dimmed = !stacked && !inFocus(session.track);
     const kind = !isBreak && (
@@ -118,6 +132,7 @@ export function Timetable({ sessions }: { sessions: Session[] }) {
               {kind}
             </div>
             <div className={styles.sessionTitle}>{session.title}</div>
+            {session.note && <div className={styles.note}>{session.note}</div>}
             {speaker}
           </>
         ) : (
@@ -130,6 +145,7 @@ export function Timetable({ sessions }: { sessions: Session[] }) {
               {duration}
             </div>
             <div className={styles.sessionTitle}>{session.title}</div>
+            {session.note && <div className={styles.note}>{session.note}</div>}
             {speaker}
           </>
         )}

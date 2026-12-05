@@ -10,14 +10,19 @@ export type Session = {
   speaker?: string;
   /** Speaker photos from public/speakers/, one per person named in `speaker`. */
   photos?: string[];
+  /** A short line under the title, e.g. a cut-off time. */
+  note?: string;
+  /** Draw in yellow like the keynote, opening and closing slots. */
+  highlight?: true;
 };
 
-export const DAY_START = "10:00";
+export const DAY_START = "08:00";
 export const DAY_END = "16:55";
 /** Minutes per grid row. */
 export const SLOT_MINUTES = 5;
 
 export const SESSIONS: Session[] = [
+  { track: "all", start: "08:00", end: "09:30", kind: "Break", title: "Registration & breakfast", note: "Registration will close at 9:30 AM", highlight: true },
   { track: "all", start: "10:00", end: "10:20", kind: "Opening", title: "Welcome note" },
   { track: "all", start: "10:20", end: "10:50", kind: "Keynote", title: "Agentic AI 2.0: Powering the Autonomous Enterprise with Gemini 4", speaker: "Vijaykumar Jangamashetti (VJ)", photos: ["/speakers/vijaykumar-jangamashetti.jpg"] },
   { track: "main", start: "10:50", end: "11:20", kind: "Talk", title: "Bye Bye Sidekick: Next-Gen Kubernetes Service Mesh without the Overhead", speaker: "Sayed Imran", photos: ["/speakers/sayed-imran.jpg"] },
