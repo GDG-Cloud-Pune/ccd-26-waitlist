@@ -33,7 +33,7 @@ export const EVENT = {
   /** Flip to true once the running order is final: shows the Agenda page, nav link and links to it. */
   agendaPublished: true,
   /** Flip to true once the team line-up is final: shows the Team page and its nav link. */
-  teamPublished: false,
+  teamPublished: true,
   /** Tickets are sold on KonfHub. Flip registrationsOpen to false to turn every Register button into a plain status. */
   registrationsOpen: true,
   registrationUrl: "https://konfhub.com/checkout/ccdpune",

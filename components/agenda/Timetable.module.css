@@ -193,6 +193,12 @@
   text-wrap: balance;
 }
 
+.note {
+  font-size: 15px;
+  line-height: 1.35;
+  opacity: 0.75;
+}
+
 .speaker {
   display: flex;
   align-items: center;
